@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vũ Trụ Vô Tận & Kỳ Diệu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #050515;
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        canvas#space-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5, #928dab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .quote-box {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #00d2ff;
+            padding: 15px 20px;
+            margin: 20px auto 30px;
+            border-radius: 0 10px 10px 0;
+            max-width: 800px;
+            backdrop-filter: blur(5px);
+        }
+
+        .quote-text {
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            margin-top: 8px;
+            font-weight: bold;
+            color: #00d2ff;
+            font-size: 0.95rem;
+        }
+
+        hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00d2ff, transparent);
+            margin: 30px 0;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #00d2ff;
+            margin-bottom: 20px;
+        }
+
+        .planet-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .planet-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .planet-btn:hover, .planet-btn.active {
+            background: #00d2ff;
+            color: #050515;
+            box-shadow: 0 0 15px rgba(0, 210, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .display-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 40px;
+        }
+
+        .planet-visual {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.8), 0 0 20px currentColor;
+            transition: all 0.5s ease;
+            animation: rotatePlanet 20s linear infinite;
+        }
+
+        @keyframes rotatePlanet {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .planet-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .planet-info p {
+            color: #cccccc;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .interactive-quiz {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .quiz-option {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 10px auto;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: rgba(0, 210, 255, 0.2);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        footer {
+            margin-top: 40px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="space-bg"></canvas>
+
+    <div class="container">
+        <h1>Vũ Trụ Vô Tận & Kỳ Diệu</h1>
+
+        <div class="quote-box">
+            <p class="quote-text">"Vũ trụ nằm ở bên trong chúng ta. Chúng ta được tạo ra từ chất liệu của các ngôi sao. Chúng ta là cách mà vũ trụ tự khám phá chính mình."</p>
+            <p class="quote-author">— Carl Sagan</p>
+        </div>
+
+        <hr>
+
+        <h3 class="section-title">Khám Phá Hệ Mặt Trời</h3>
+
+        <div class="planet-selector">
+            <button type="button" class="planet-btn active" onclick="showPlanet('sun', this)">Mặt Trời</button>
+            <button type="button" class="planet-btn" onclick="showPlanet('earth', this)">Trái Đất</button>
+            <button type="button" class="planet-btn" onclick="showPlanet('mars', this)">Sao Hỏa</button>
+            <button type="button" class="planet-btn" onclick="showPlanet('saturn', this)">Sao Thổ</button>
+        </div>
+
+        <div class="display-card">
+            <div id="planet-visual" class="planet-visual" style="background: radial-gradient(circle at 30% 30%, #ffd700, #ff8c00, #ff4500); color: rgba(255, 215, 0, 0.5);"></div>
+            <div class="planet-info">
+                <h2 id="planet-name">Mặt Trời</h2>
+                <p id="planet-desc">Mặt Trời là ngôi sao ở trung tâm Hệ Mặt Trời, chiếm khoảng 99.86% khối lượng của toàn bộ hệ. Năng lượng từ Mặt Trời duy trì sự sống trên Trái Đất.</p>
+            </div>
+        </div>
+
+        <div class="interactive-quiz">
+            <h3 style="margin-bottom: 15px; color: #00d2ff;">Câu Hỏi Vũ Trụ Trắc Nghiệm</h3>
+            <p style="margin-bottom: 15px;">Hành tinh nào được gọi là "Hành tinh Đỏ"?</p>
+            <button type="button" class="quiz-option" onclick="checkAnswer(false)">Sao Kim</button>
+            <button type="button" class="quiz-option" onclick="checkAnswer(true)">Sao Hỏa</button>
+            <button type="button" class="quiz-option" onclick="checkAnswer(false)">Sao Mộc</button>
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <footer>
+            <p>Nhấp vào bất kỳ đâu trên màn hình để tạo sao băng!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Nền sao nhấp nháy
+        const canvas = document.getElementById('space-bg');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+
+        function initStars() {
+            stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 3000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5,
+                    alpha: Math.random(),
+                    speed: Math.random() * 0.02
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(star.alpha)})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawStars();
+
+        // Dữ liệu hành tinh
+        const planets = {
+            sun: {
+                name: 'Mặt Trời',
+                desc: 'Mặt Trời là ngôi sao ở trung tâm Hệ Mặt Trời, chiếm khoảng 99.86% khối lượng của toàn bộ hệ. Năng lượng từ Mặt Trời duy trì sự sống trên Trái Đất.',
+                bg: 'radial-gradient(circle at 30% 30%, #ffd700, #ff8c00, #ff4500)',
+                glow: 'rgba(255, 215, 0, 0.6)'
+            },
+            earth: {
+                name: 'Trái Đất',
+                desc: 'Trái Đất là hành tinh thứ ba tính từ Mặt Trời và là nơi duy nhất trong vũ trụ được biết đến cho đến nay là có sự sống phát triển.',
+                bg: 'radial-gradient(circle at 30% 30%, #4facfe, #00f2fe, #00223e)',
+                glow: 'rgba(0, 242, 254, 0.6)'
+            },
+            mars: {
+                name: 'Sao Hỏa',
+                desc: 'Sao Hỏa còn gọi là "Hành tinh Đỏ" do bề mặt phủ đầy sắt oxit (gỉ sắt). Đây là mục tiêu hàng đầu trong việc tìm kiếm sự sống ngoài Trái Đất.',
+                bg: 'radial-gradient(circle at 30% 30%, #ff7e5f, #feb47b, #8b0000)',
+                glow: 'rgba(255, 126, 95, 0.6)'
+            },
+            saturn: {
+                name: 'Sao Thổ',
+                desc: 'Sao Thổ nổi tiếng nhất trong Hệ Mặt Trời nhờ hệ thống vành đai băng đá rực rỡ và lộng lẫy bao quanh hành tinh.',
+                bg: 'radial-gradient(circle at 30% 30%, #f7d794, #f5cd79, #d1ccc0)',
+                glow: 'rgba(247, 215, 148, 0.6)'
+            }
+        };
+
+        function showPlanet(key, el) {
+            const p = planets[key];
+            if (!p) return;
+
+            document.querySelectorAll('.planet-btn').forEach(btn => btn.classList.remove('active'));
+            if (el) {
+                el.classList.add('active');
+            } else {
+                const fallbackBtn = document.querySelector(`.planet-btn[onclick*="'${key}'"]`);
+                if (fallbackBtn) fallbackBtn.classList.add('active');
+            }
+
+            document.getElementById('planet-name').innerText = p.name;
+            document.getElementById('planet-desc').innerText = p.desc;
+
+            const visual = document.getElementById('planet-visual');
+            visual.style.background = p.bg;
+            visual.style.color = p.glow;
+        }
+
+        // Kiểm tra đáp án trắc nghiệm
+        function checkAnswer(isCorrect) {
+            const feedback = document.getElementById('feedback');
+            if (isCorrect) {
+                feedback.style.color = '#00ff88';
+                feedback.innerText = 'Chính xác! Sao Hỏa có màu đỏ đặc trưng do giàu sắt oxit.';
+            } else {
+                feedback.style.color = '#ff4d4d';
+                feedback.innerText = 'Chưa đúng rồi, hãy thử lại nhé!';
+            }
+        }
+
+        // Hiệu ứng nhấp chuột tạo sao băng
+        window.addEventListener('click', (e) => {
+            for (let i = 0; i < 8; i++) {
+                stars.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    radius: Math.random() * 2 + 1,
+                    alpha: 1,
+                    speed: -0.05
+                });
+            }
+        });
+    </script>
+</body>
+</html>
